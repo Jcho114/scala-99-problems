@@ -116,6 +116,63 @@ def pack[T](l: List[T]): List[List[T]] = {
  */
 def encode[T](l: List[T]): List[(Int, T)] = pack(l) map { l => (l.length, l.head) }
 
+/**
+ * P11 (*) Modified run-length encoding.
+ * @param l List of values
+ * @tparam T Element type
+ * @return Modified run length encoding of values
+ */
+def encodeModified[T](l: List[T]): List[Any] = pack(l) map {
+  l => if (l.length == 1) l.head else (l.length, l.head)
+}
+
+/**
+ * P12 (**) Decode a run-length encoded list.
+ * @param l List of encodings
+ * @tparam T Element type
+ * @return Decoded list of values
+ */
+def decode[T](l: List[(Int, T)]): List[T] = l flatMap {
+  (count, el) => List.fill(count)(el)
+}
+
+/**
+ * P13 (**) Run-length encoding of a list (direct solution).
+ * @param l List of values
+ * @tparam T Element type
+ * @return Run length encoded list of values
+ */
+def encodeDirect[T](l: List[T]): List[(Int, T)] = {
+  if (l == Nil) List()
+  else {
+    val (pack, rest) = l span { x => x == l.head }
+    (pack.length, pack.head) :: encodeDirect(rest)
+  }
+}
+
+/**
+ * P14 (*) Duplicate the elements of a list.
+ * @param l List of values
+ * @tparam T Element type
+ * @return List of duplicated values
+ */
+def duplicate[T](l: List[T]): List[T] = l match {
+  case Nil => Nil
+  case x :: tail => x :: x :: duplicate(tail)
+}
+
+/**
+ * P15 (**) Duplicate the elements of a list a given number of times.
+ * @param n The number of times to duplicate values
+ * @param l List of values
+ * @tparam T Element type
+ * @return List of duplicated values
+ */
+def duplicateN[T](n: Int, l: List[T]): List[T] = l match {
+  case Nil => Nil
+  case x :: tail => List.fill(n)(x) ++ duplicateN(n, tail)
+}
+
 @main def main(): Unit = {
   println(last(List(1, 2, 3, 4)))
   println(penultimate(List(1, 2, 3, 4)))
@@ -128,4 +185,9 @@ def encode[T](l: List[T]): List[(Int, T)] = pack(l) map { l => (l.length, l.head
   println(compress(List(1, 1, 1, 2, 2, 3, 4, 4, 3, 3)))
   println(pack(List(1, 1, 1, 2, 2, 3, 4, 4, 3, 3)))
   println(encode(List(1, 1, 1, 2, 2, 3, 4, 4, 3, 3)))
+  println(encodeModified(List(1, 1, 1, 2, 2, 3, 4, 4, 3, 3)))
+  println(decode(encode(List(1, 1, 1, 2, 2, 3, 4, 4, 3, 3))))
+  println(encodeDirect(List(1, 1, 1, 2, 2, 3, 4, 4, 3, 3)))
+  println(duplicate(List(1, 2, 3)))
+  println(duplicateN(3, List(1, 2, 3)))
 }
