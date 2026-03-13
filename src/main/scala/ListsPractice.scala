@@ -173,6 +173,81 @@ def duplicateN[T](n: Int, l: List[T]): List[T] = l match {
   case x :: tail => List.fill(n)(x) ++ duplicateN(n, tail)
 }
 
+/**
+ * P16 (**) Drop every Nth element from a list.
+ * @param n The drop interval
+ * @param l List of values
+ * @tparam T Element type
+ * @return List without dropped elements
+ */
+def drop[T](n: Int, l: List[T]): List[T] =
+  if (l.isEmpty) Nil
+  else {
+    val (taken, rem) = l.splitAt(n-1)
+    val (_, tail) = rem.splitAt(1)
+    taken ++ drop(n, tail)
+  }
+
+/**
+ * P17 (*) Split a list into two parts.
+ * @param n Index to split at
+ * @param l List of values
+ * @tparam T Element type
+ * @return Tuple with split and remaining lists
+ */
+def split[T](n: Int, l: List[T]): (List[T], List[T]) = (n, l) match {
+  case (0, l) => (List(), l)
+  case (n, Nil) => (List(), List())
+  case (n, x :: tail) =>
+    val (pre, post) = split(n-1, tail)
+    (x::pre, post)
+}
+
+/**
+ * P18 (**) Extract a slice from a list.
+ * @param i Left index
+ * @param k Right index
+ * @param l List of values
+ * @tparam T Element type
+ * @return Extracted list of values
+ */
+def slice[T](i: Int, k: Int, l: List[T]): List[T] = (i, k, l) match {
+  case (i, k, Nil) => Nil
+  case (0, 0, tail) => Nil
+  case (0, k, x :: tail) => x :: slice(0, k-1, tail)
+  case (i, k, x :: tail) => slice(i-1, k-1, tail)
+}
+
+/**
+ * P19 (**) Rotate a list N places to the left.
+ * @param n The rotation value
+ * @param l List of values
+ * @tparam T Element type
+ * @return Rotated list of values
+ */
+@tailrec
+def rotate[T](n: Int, l: List[T]): List[T] = {
+  val mod = if (l.isEmpty) 0 else n % l.length
+  if (mod < 0) rotate(n+l.length, l)
+  else l.drop(mod) ++ l.take(mod)
+}
+
+/**
+ * P20 (*) Remove the Kth element from a list.
+ * @param k Index to remove
+ * @param l List of values
+ * @tparam T Element type
+ * @return Tuple of remaining list of values and removed element
+ */
+def removeAt[T](k: Int, l: List[T]): (List[T], T) = (k, l) match {
+  case (_, Nil) => throw new NoSuchElementException
+  case (_, x :: Nil) => throw new NoSuchElementException
+  case (0, x :: tail) => (tail, x)
+  case (k, x :: tail) =>
+    val (rem, target) = removeAt(k-1, tail)
+    (x :: rem, target)
+}
+
 @main def main(): Unit = {
   println(last(List(1, 2, 3, 4)))
   println(penultimate(List(1, 2, 3, 4)))
@@ -190,4 +265,10 @@ def duplicateN[T](n: Int, l: List[T]): List[T] = l match {
   println(encodeDirect(List(1, 1, 1, 2, 2, 3, 4, 4, 3, 3)))
   println(duplicate(List(1, 2, 3)))
   println(duplicateN(3, List(1, 2, 3)))
+  println(drop(2, List(1, 1, 1, 2, 2, 3, 4, 4, 3, 3)))
+  println(split(3, List(1, 1, 4, 3, 3)))
+  println(slice(2, 4, List(1, 1, 4, 3, 3)))
+  println(rotate(3, List(1, 1, 4, 3, 3)))
+  println(rotate(-3, List(1, 1, 4, 3, 3)))
+  println(removeAt(1, List(0, 1, 4, 3, 3)))
 }
